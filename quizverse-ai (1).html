@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>QuizVerse AI — Futuristic Gamified Learning Metaverse</title>
+<style>
+/* ============== RESET & BASE ============== */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Segoe UI',Inter,system-ui,sans-serif;
+  color:#e7f6ff;
+  background:#05030d;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+:root{
+  --neon-purple:#a855f7;
+  --electric-blue:#3b82f6;
+  --hot-pink:#ff2bd6;
+  --neon-cyan:#22d3ee;
+  --gold:#ffd84d;
+  --lime:#a3ff12;
+  --bg0:#05030d;
+  --bg1:#0b0820;
+  --glass:rgba(255,255,255,.06);
+  --glass-strong:rgba(255,255,255,.1);
+  --border:rgba(255,255,255,.14);
+  --rgb:linear-gradient(135deg,#a855f7,#22d3ee 40%,#ff2bd6 75%,#ffd84d);
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input{font:inherit}
+
+/* ============== ANIMATED BG ============== */
+.bg-wrap{position:fixed;inset:0;z-index:-2;overflow:hidden;background:
+  radial-gradient(1200px 700px at 10% 0%,rgba(168,85,247,.25),transparent 60%),
+  radial-gradient(1000px 700px at 100% 30%,rgba(34,211,238,.22),transparent 60%),
+  radial-gradient(900px 700px at 50% 100%,rgba(255,43,214,.22),transparent 60%),
+  linear-gradient(180deg,#05030d,#0a0420 60%,#05030d);
+}
+.grid{
+  position:absolute;inset:-50% -50%;
+  background-image:
+    linear-gradient(rgba(168,85,247,.22) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(34,211,238,.18) 1px,transparent 1px);
+  background-size:60px 60px,60px 60px;
+  transform:perspective(700px) rotateX(60deg) translateY(20%);
+  animation:gridmove 12s linear infinite;
+  mask-image:radial-gradient(ellipse at center,black 30%,transparent 75%);
+}
+@keyframes gridmove{from{background-position:0 0,0 0}to{background-position:0 60px,60px 0}}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;mix-blend-mode:screen;animation:float 14s ease-in-out infinite}
+.blob.b1{width:480px;height:480px;background:#a855f7;top:-120px;left:-120px}
+.blob.b2{width:520px;height:520px;background:#22d3ee;top:30%;right:-160px;animation-delay:-4s}
+.blob.b3{width:420px;height:420px;background:#ff2bd6;bottom:-150px;left:30%;animation-delay:-8s}
+@keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-40px) scale(1.08)}}
+
+#particles{position:fixed;inset:0;z-index:-1;pointer-events:none}
+
+/* ============== NAV ============== */
+nav.top{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 28px;backdrop-filter:blur(14px);
+  background:linear-gradient(180deg,rgba(5,3,13,.7),rgba(5,3,13,.2));
+  border-bottom:1px solid var(--border);
+}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.5px}
+.logo .dot{width:34px;height:34px;border-radius:10px;background:var(--rgb);box-shadow:0 0 24px rgba(168,85,247,.7);display:grid;place-items:center;font-size:18px}
+.logo b{font-size:20px;background:var(--rgb);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav-links{display:flex;gap:22px;font-size:14px;color:#bcd2ff}
+.nav-links a{opacity:.85;transition:.2s}
+.nav-links a:hover{opacity:1;text-shadow:0 0 12px var(--neon-cyan)}
+.nav-cta{display:flex;gap:10px}
+
+/* ============== BUTTONS ============== */
+.btn{
+  position:relative;padding:12px 22px;border-radius:14px;font-weight:700;letter-spacing:.4px;
+  background:linear-gradient(135deg,rgba(168,85,247,.25),rgba(34,211,238,.25));
+  border:1px solid var(--border);color:#fff;
+  transition:transform .2s ease, box-shadow .3s ease, background .3s;
+  backdrop-filter:blur(8px);
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 40px rgba(168,85,247,.45),0 0 20px rgba(34,211,238,.3)}
+.btn.primary{background:var(--rgb);background-size:300% 300%;animation:rgbshift 6s ease infinite;border:none;color:#0a0420}
+.btn.ghost{background:transparent}
+.btn.neon{box-shadow:0 0 0 1px rgba(255,255,255,.15),inset 0 0 20px rgba(168,85,247,.25),0 0 30px rgba(34,211,238,.25)}
+@keyframes rgbshift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+/* ============== HERO ============== */
+.hero{
+  min-height:100vh;display:grid;place-items:center;text-align:center;
+  padding:60px 24px 80px;position:relative;
+}
+.badge{display:inline-flex;gap:8px;align-items:center;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--glass);font-size:12px;color:#cfe9ff;margin-bottom:22px}
+.badge .pulse{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.6}}
+.hero h1{
+  font-size:clamp(48px,9vw,128px);line-height:.95;font-weight:900;letter-spacing:-2px;
+  background:var(--rgb);background-size:300% 300%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:rgbshift 8s ease infinite;
+  text-shadow:0 0 80px rgba(168,85,247,.35);
+}
+.hero h1 .glitch{position:relative;display:inline-block}
+.hero p.sub{margin:22px auto 0;max-width:760px;font-size:clamp(16px,2vw,22px);color:#cfe6ff}
+#typed{border-right:2px solid var(--neon-cyan);padding-right:4px;animation:caret .8s step-end infinite}
+@keyframes caret{50%{border-color:transparent}}
+.hero-cta{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:34px}
+.float-emojis{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.float-emojis span{position:absolute;font-size:28px;opacity:.6;animation:floatY 9s ease-in-out infinite}
+.float-emojis span:nth-child(1){top:18%;left:8%;animation-delay:-1s}
+.float-emojis span:nth-child(2){top:30%;right:10%;animation-delay:-3s}
+.float-emojis span:nth-child(3){bottom:20%;left:14%;animation-delay:-5s}
+.float-emojis span:nth-child(4){bottom:25%;right:14%;animation-delay:-7s}
+.float-emojis span:nth-child(5){top:12%;left:48%;animation-delay:-2s}
+@keyframes floatY{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-30px) rotate(8deg)}}
+
+/* ============== SECTION ============== */
+section{padding:90px 24px;position:relative}
+.container{max-width:1200px;margin:0 auto}
+.section-title{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:50px}
+.section-title small{color:var(--neon-cyan);letter-spacing:6px;font-size:12px;text-transform:uppercase}
+.section-title h2{font-size:clamp(32px,5vw,56px);font-weight:900;margin-top:8px;background:var(--rgb);-webkit-background-clip:text;background-clip:text;color:transparent}
+.section-title p{margin-top:10px;color:#bcd2ff;max-width:680px}
+
+/* ============== CARDS / GLASS ============== */
+.glass{
+  background:var(--glass);
+  border:1px solid var(--border);
+  border-radius:22px;
+  backdrop-filter:blur(14px);
+  position:relative;overflow:hidden;
+  transition:.3s transform,.3s box-shadow,.3s border-color;
+}
+.glass:hover{transform:translateY(-6px);border-color:rgba(168,85,247,.5);box-shadow:0 20px 60px rgba(168,85,247,.25),0 0 30px rgba(34,211,238,.2)}
+.glass::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
+  background:var(--rgb);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:.3s;pointer-events:none;
+}
+.glass:hover::before{opacity:.7}
+
+/* ============== WORLDS ============== */
+.worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.world{padding:26px;border-radius:24px;text-align:center;cursor:pointer}
+.world .icon{font-size:54px;display:block;margin-bottom:10px;filter:drop-shadow(0 0 12px currentColor)}
+.world h3{font-size:20px;margin-bottom:6px}
+.world p{color:#aac3ea;font-size:13px}
+.world.galaxy{color:#a855f7;background:radial-gradient(circle at 30% 20%,rgba(168,85,247,.35),transparent 70%),var(--glass)}
+.world.hacker{color:#a3ff12;background:radial-gradient(circle at 70% 30%,rgba(163,255,18,.3),transparent 70%),var(--glass)}
+.world.ancient{color:#ffd84d;background:radial-gradient(circle at 30% 70%,rgba(255,216,77,.3),transparent 70%),var(--glass)}
+.world.ai{color:#22d3ee;background:radial-gradient(circle at 70% 70%,rgba(34,211,238,.3),transparent 70%),var(--glass)}
+.world.cyber{color:#ff2bd6;background:radial-gradient(circle at 50% 50%,rgba(255,43,214,.3),transparent 70%),var(--glass)}
+
+/* ============== STATS ============== */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
+.stat{padding:22px;border-radius:20px;text-align:center}
+.stat .num{font-size:38px;font-weight:900;background:var(--rgb);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat .lbl{margin-top:6px;font-size:13px;color:#bcd2ff;letter-spacing:1px;text-transform:uppercase}
+
+/* ============== AI SHOWCASE ============== */
+.ai-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:30px}
+@media(max-width:900px){.ai-grid{grid-template-columns:1fr}}
+.ai-feature{display:flex;gap:14px;padding:18px;border-radius:18px;margin-bottom:12px}
+.ai-feature .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--rgb);font-size:22px;flex-shrink:0;box-shadow:0 0 24px rgba(168,85,247,.5)}
+.ai-feature h4{font-size:16px}
+.ai-feature p{font-size:13px;color:#aac3ea;margin-top:4px}
+.holo{
+  position:relative;border-radius:24px;padding:30px;min-height:380px;
+  background:radial-gradient(circle at 50% 30%,rgba(34,211,238,.25),transparent 60%),var(--glass);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;overflow:hidden;
+}
+.holo .orb{
+  width:180px;height:180px;border-radius:50%;
+  background:conic-gradient(from 0deg,#a855f7,#22d3ee,#ff2bd6,#ffd84d,#a855f7);
+  filter:blur(2px);animation:spin 8s linear infinite;
+  box-shadow:0 0 80px rgba(168,85,247,.6),0 0 120px rgba(34,211,238,.4);
+  position:relative;
+}
+.holo .orb::after{content:"🤖";position:absolute;inset:0;display:grid;place-items:center;font-size:70px;filter:drop-shadow(0 0 20px #fff)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.holo .ring{position:absolute;border:1px dashed rgba(255,255,255,.2);border-radius:50%;animation:spin 30s linear infinite}
+.holo .ring.r1{width:260px;height:260px}
+.holo .ring.r2{width:340px;height:340px;animation-duration:50s;animation-direction:reverse}
+
+/* ============== FEATURES GRID ============== */
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.feature{padding:20px;border-radius:18px}
+.feature .ic{font-size:30px;margin-bottom:10px;display:block;filter:drop-shadow(0 0 8px var(--neon-cyan))}
+.feature h4{font-size:15px;margin-bottom:4px}
+.feature p{font-size:12px;color:#a8c0e3;line-height:1.5}
+
+/* ============== CATEGORIES ============== */
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+.cat{padding:24px;border-radius:20px;text-align:center;cursor:pointer;position:relative}
+.cat .emoji{font-size:46px;display:block;margin-bottom:8px}
+.cat h4{font-size:18px}
+.cat small{color:#9ab5dc;font-size:12px}
+.cat .play{margin-top:14px;display:inline-block;padding:8px 16px;border-radius:999px;background:var(--rgb);color:#0a0420;font-weight:700;font-size:12px}
+
+/* ============== TICKER ============== */
+.ticker{
+  overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  background:rgba(5,3,13,.6);padding:14px 0;
+}
+.ticker-track{display:flex;gap:60px;white-space:nowrap;animation:ticker 35s linear infinite;font-size:14px;color:#cfe6ff}
+.ticker-track span b{color:var(--neon-cyan)}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ============== AUTH MODAL ============== */
+.auth-overlay{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(3,1,15,.75);backdrop-filter:blur(14px);
+  display:none;align-items:center;justify-content:center;padding:20px;
+  animation:fadein .3s ease;
+}
+.auth-overlay.show{display:flex}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.auth-card{
+  width:100%;max-width:440px;border-radius:24px;padding:34px;
+  background:linear-gradient(160deg,rgba(20,8,40,.95),rgba(8,4,24,.95));
+  border:1px solid var(--border);position:relative;overflow:hidden;
+  box-shadow:0 30px 80px rgba(168,85,247,.3),0 0 60px rgba(34,211,238,.25);
+  animation:popin .35s cubic-bezier(.2,.9,.3,1.3);
+}
+@keyframes popin{from{transform:translateY(20px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.auth-card::before{
+  content:"";position:absolute;inset:-2px;border-radius:26px;padding:2px;
+  background:var(--rgb);background-size:300% 300%;animation:rgbshift 5s ease infinite;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;
+}
+.auth-card h3{font-size:24px;margin-bottom:6px}
+.auth-card .sub{color:#9ab5dc;font-size:13px;margin-bottom:20px}
+.field{margin-bottom:14px;position:relative}
+.field label{font-size:12px;color:#bcd2ff;display:block;margin-bottom:6px;letter-spacing:.5px}
+.field input{
+  width:100%;padding:12px 14px;border-radius:12px;
+  background:rgba(255,255,255,.05);border:1px solid var(--border);color:#fff;outline:none;transition:.2s;
+}
+.field input:focus{border-color:var(--neon-cyan);box-shadow:0 0 0 3px rgba(34,211,238,.18)}
+.field .toggle{position:absolute;right:10px;top:34px;background:none;color:#9ab5dc;font-size:13px}
+.auth-card .btn{width:100%;margin-top:8px}
+.switch-auth{margin-top:14px;text-align:center;font-size:13px;color:#9ab5dc}
+.switch-auth b{color:var(--neon-cyan);cursor:pointer}
+.err{background:rgba(255,43,90,.15);border:1px solid rgba(255,43,90,.4);color:#ffb4c2;padding:10px;border-radius:10px;font-size:13px;margin-bottom:12px;display:none}
+.err.show{display:block}
+.close-x{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.06);display:grid;place-items:center;font-size:18px;z-index:2}
+
+/* ============== DASHBOARD ============== */
+.dash-overlay{
+  position:fixed;inset:0;z-index:90;display:none;overflow:auto;
+  background:radial-gradient(circle at 20% 0,rgba(168,85,247,.3),transparent 60%),
+             radial-gradient(circle at 100% 100%,rgba(34,211,238,.25),transparent 60%),
+             #05030d;
+  animation:fadein .4s;
+}
+.dash-overlay.show{display:block}
+.dash-top{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;border-bottom:1px solid var(--border);backdrop-filter:blur(10px);background:rgba(5,3,13,.6);position:sticky;top:0;z-index:5}
+.user-chip{display:flex;align-items:center;gap:10px}
+.avatar{width:40px;height:40px;border-radius:12px;background:var(--rgb);display:grid;place-items:center;font-weight:900;color:#0a0420}
+.dash-body{max-width:1200px;margin:0 auto;padding:30px 24px 80px}
+.welcome{font-size:clamp(28px,4vw,44px);font-weight:900;background:var(--rgb);-webkit-background-clip:text;background-clip:text;color:transparent}
+.welcome-sub{color:#bcd2ff;margin-top:6px}
+.dash-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:24px 0 36px}
+.dash-stat{padding:18px;border-radius:18px;display:flex;align-items:center;gap:14px}
+.dash-stat .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:var(--rgb);box-shadow:0 0 20px rgba(168,85,247,.4)}
+.dash-stat .v{font-size:22px;font-weight:800}
+.dash-stat .k{font-size:11px;color:#9ab5dc;text-transform:uppercase;letter-spacing:1px}
+.dash-h2{font-size:22px;font-weight:800;margin:24px 0 14px;display:flex;align-items:center;gap:10px}
+
+/* ============== QUIZ ============== */
+.quiz-overlay{position:fixed;inset:0;z-index:95;display:none;overflow:auto;background:radial-gradient(circle at 50% 0,rgba(168,85,247,.3),transparent 60%),#05030d;animation:fadein .3s}
+.quiz-overlay.show{display:block}
+.quiz-wrap{max-width:780px;margin:0 auto;padding:30px 24px}
+.quiz-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.timer{font-weight:900;font-size:18px;color:var(--gold);text-shadow:0 0 12px var(--gold)}
+.progress{height:10px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-bottom:24px}
+.progress > div{height:100%;background:var(--rgb);background-size:200% 200%;animation:rgbshift 3s infinite;width:0;transition:width .4s}
+.qcard{padding:28px;border-radius:22px;margin-bottom:18px}
+.qcard h3{font-size:22px;margin-bottom:18px;line-height:1.4}
+.options{display:grid;gap:10px}
+.opt{padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--border);text-align:left;transition:.2s;font-weight:600}
+.opt:hover{transform:translateX(4px);border-color:var(--neon-cyan);box-shadow:0 0 20px rgba(34,211,238,.25)}
+.opt.correct{background:rgba(163,255,18,.18);border-color:var(--lime);box-shadow:0 0 30px rgba(163,255,18,.35)}
+.opt.wrong{background:rgba(255,43,90,.18);border-color:#ff2b5a}
+.opt.disabled{pointer-events:none;opacity:.85}
+.quiz-foot{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.result{text-align:center;padding:40px 20px}
+.result .big{font-size:64px;font-weight:900;background:var(--rgb);-webkit-background-clip:text;background-clip:text;color:transparent}
+.result h3{font-size:28px;margin:6px 0 10px}
+
+/* confetti */
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:200}
+
+/* ============== FOOTER ============== */
+footer{padding:40px 24px;border-top:1px solid var(--border);text-align:center;color:#7e96bd;font-size:13px}
+footer b{background:var(--rgb);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ============== RESPONSIVE ============== */
+@media(max-width:720px){
+  .nav-links{display:none}
+  nav.top{padding:12px 16px}
+  section{padding:60px 16px}
+}
+
+/* utility */
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.glow-text{text-shadow:0 0 14px var(--neon-cyan)}
+.hide{display:none!important}
+
+/* leaderboard */
+.lb{padding:18px;border-radius:18px}
+.lb-row{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:12px}
+.lb-row + .lb-row{border-top:1px solid var(--border)}
+.lb-rank{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-weight:900;background:var(--rgb);color:#0a0420}
+.lb-name{flex:1;font-weight:600}
+.lb-xp{color:var(--gold);font-weight:800}
+</style>
+</head>
+<body>
+
+<!-- ===== ANIMATED BG ===== -->
+<div class="bg-wrap">
+  <div class="grid"></div>
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+</div>
+<canvas id="particles"></canvas>
+
+<!-- ===== NAV ===== -->
+<nav class="top">
+  <div class="logo"><div class="dot">🚀</div><b>QuizVerse AI</b></div>
+  <div class="nav-links">
+    <a href="#worlds">Worlds</a>
+    <a href="#features">AI Engine</a>
+    <a href="#categories">Categories</a>
+    <a href="#stats">Arena</a>
+  </div>
+  <div class="nav-cta">
+    <button class="btn ghost" onclick="openAuth('login')">Login</button>
+    <button class="btn primary" onclick="openAuth('signup')">Sign Up</button>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <div class="float-emojis">
+    <span>🎮</span><span>🤖</span><span>🚀</span><span>⚡</span><span>🌌</span>
+  </div>
+  <div>
+    <div class="badge"><span class="pulse"></span> Live • 12,482 cadets learning right now</div>
+    <h1><span class="glitch">QuizVerse</span> <span style="background:linear-gradient(90deg,#22d3ee,#ff2bd6);-webkit-background-clip:text;background-clip:text;color:transparent">AI</span></h1>
+    <p class="sub"><span id="typed"></span></p>
+    <div class="hero-cta">
+      <button class="btn primary neon" onclick="ctaStart()">🚀 Start Learning</button>
+      <button class="btn neon" onclick="document.getElementById('worlds').scrollIntoView({behavior:'smooth'})">🌍 Explore Worlds</button>
+      <button class="btn neon" onclick="ctaStart()">⚔️ Enter Arena</button>
+    </div>
+  </div>
+</header>
+
+<!-- ===== TICKER ===== -->
+<div class="ticker">
+  <div class="ticker-track" id="ticker"></div>
+</div>
+
+<!-- ===== WORLDS ===== -->
+<section id="worlds">
+  <div class="container">
+    <div class="section-title">
+      <small>Interactive Universes</small>
+      <h2>Choose Your Learning World</h2>
+      <p>Five neon dimensions, infinite knowledge. Each world adapts to your skill, mood and momentum.</p>
+    </div>
+    <div class="worlds">
+      <div class="world galaxy glass"><span class="icon">🚀</span><h3>Space Galaxy</h3><p>Aptitude & Reasoning across nebulas</p></div>
+      <div class="world hacker glass"><span class="icon">💻</span><h3>Hacker City</h3><p>Code, debug, conquer the grid</p></div>
+      <div class="world ancient glass"><span class="icon">🏛️</span><h3>Ancient Kingdom</h3><p>History, myth & lost civilizations</p></div>
+      <div class="world ai glass"><span class="icon">🤖</span><h3>AI Future Lab</h3><p>Machine learning, data, neural nets</p></div>
+      <div class="world cyber glass"><span class="icon">⚡</span><h3>Cyber Arena</h3><p>1v1 PvP boss battles & lightning rounds</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== STATS / GAMIFICATION ===== -->
+<section id="stats">
+  <div class="container">
+    <div class="section-title">
+      <small>Live Gamification</small>
+      <h2>Level Up. Streak Up. Glow Up.</h2>
+    </div>
+    <div class="stats">
+      <div class="stat glass"><div class="num" data-count="42">0</div><div class="lbl">🔥 Day Streak</div></div>
+      <div class="stat glass"><div class="num" data-count="9820">0</div><div class="lbl">⭐ Total XP</div></div>
+      <div class="stat glass"><div class="num" data-count="1340">0</div><div class="lbl">🪙 Coins</div></div>
+      <div class="stat glass"><div class="num" data-count="27">0</div><div class="lbl">🏅 Badges</div></div>
+      <div class="stat glass"><div class="num" data-count="184">0</div><div class="lbl">🎯 Quests Done</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.2fr .8fr;gap:24px;margin-top:30px" class="ai-grid">
+      <div class="lb glass">
+        <div class="dash-h2">🏆 Global Leaderboard</div>
+        <div class="lb-row"><div class="lb-rank">1</div><div class="lb-name">NeonHunter</div><div class="lb-xp">24,310 XP</div></div>
+        <div class="lb-row"><div class="lb-rank">2</div><div class="lb-name">QuantumKid</div><div class="lb-xp">22,005 XP</div></div>
+        <div class="lb-row"><div class="lb-rank">3</div><div class="lb-name">CyberOwl</div><div class="lb-xp">19,847 XP</div></div>
+        <div class="lb-row"><div class="lb-rank">4</div><div class="lb-name">PixelSamurai</div><div class="lb-xp">17,220 XP</div></div>
+        <div class="lb-row"><div class="lb-rank">5</div><div class="lb-name">VoidRider</div><div class="lb-xp">15,990 XP</div></div>
+      </div>
+      <div class="lb glass">
+        <div class="dash-h2">📅 Daily Challenges</div>
+        <div class="ai-feature"><div class="ic">⚡</div><div><h4>Lightning 60s</h4><p>Score 10 in a minute · +200 XP</p></div></div>
+        <div class="ai-feature"><div class="ic">🧠</div><div><h4>Brain Boss</h4><p>Defeat the Algo Boss · +500 XP</p></div></div>
+        <div class="ai-feature"><div class="ic">🎁</div><div><h4>Mystery Drop</h4><p>Open at 21:00 sharp</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== AI SHOWCASE ===== -->
+<section id="ai">
+  <div class="container">
+    <div class="section-title">
+      <small>Neural Engine</small>
+      <h2>An AI That Learns You Back</h2>
+      <p>QuizVerse builds a personal Learning DNA, predicts your weak spots, and rewires every quiz on the fly.</p>
+    </div>
+    <div class="ai-grid">
+      <div>
+        <div class="ai-feature glass"><div class="ic">🧠</div><div><h4>Smart Recommendations</h4><p>Adaptive content tuned to your pace, mood and mastery curve.</p></div></div>
+        <div class="ai-feature glass"><div class="ic">📖</div><div><h4>Instant Theory Assist</h4><p>Stuck? AI explains the concept in 3 styles instantly.</p></div></div>
+        <div class="ai-feature glass"><div class="ic">📈</div><div><h4>Weakness Analysis</h4><p>Heatmaps reveal exactly which subtopics are leaking XP.</p></div></div>
+        <div class="ai-feature glass"><div class="ic">🎯</div><div><h4>Adaptive Difficulty Engine</h4><p>Every wrong answer reshapes the next 5 questions.</p></div></div>
+        <div class="ai-feature glass"><div class="ic">🔄</div><div><h4>Smart Revision Reminder</h4><p>Spaced repetition powered by memory prediction.</p></div></div>
+      </div>
+      <div class="holo glass">
+        <div class="ring r1"></div>
+        <div class="ring r2"></div>
+        <div class="orb"></div>
+        <div style="z-index:1">
+          <div style="font-weight:800;font-size:18px">NOVA · Personal AI Tutor</div>
+          <div style="color:#aac3ea;font-size:13px;margin-top:4px">"Ready when you are, Cadet."</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FEATURES ===== -->
+<section id="features">
+  <div class="container">
+    <div class="section-title">
+      <small>40+ Power-ups</small>
+      <h2>Futuristic Features Arsenal</h2>
+    </div>
+    <div class="features" id="featGrid"></div>
+  </div>
+</section>
+
+<!-- ===== CATEGORIES ===== -->
+<section id="categories">
+  <div class="container">
+    <div class="section-title">
+      <small>Quiz Galaxy</small>
+      <h2>Pick Your Battlefield</h2>
+      <p>Randomized questions, fresh every attempt. Score XP, coins and combo multipliers.</p>
+    </div>
+    <div class="cats" id="catGrid"></div>
+  </div>
+</section>
+
+<footer>
+  Built with ⚡ HTML · 🎨 CSS · 🤖 Vanilla JS · <b>QuizVerse AI</b> © 2026 — Learn. Battle. Ascend.
+</footer>
+
+<!-- ===== AUTH MODAL ===== -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-card">
+    <button class="close-x" onclick="closeAuth()">✕</button>
+
+    <div id="loginForm">
+      <h3>👋 Welcome back, Cadet</h3>
+      <div class="sub">Log in to continue your QuizVerse journey.</div>
+      <div class="err" id="loginErr"></div>
+      <div class="field"><label>Username or Email</label><input id="loginId" type="text" placeholder="neonhunter or you@mail.com"></div>
+      <div class="field"><label>Password</label><input id="loginPw" type="password" placeholder="••••••••"><button class="toggle" onclick="togglePw('loginPw',this)">show</button></div>
+      <button class="btn primary" onclick="doLogin()">🔑 Enter the Verse</button>
+      <div class="switch-auth">New here? <b onclick="switchAuth('signup')">Create an account</b></div>
+    </div>
+
+    <div id="signupForm" class="hide">
+      <h3>🚀 Join QuizVerse</h3>
+      <div class="sub">Forge your cyberpunk learner identity.</div>
+      <div class="err" id="signupErr"></div>
+      <div class="field"><label>Username</label><input id="suUser" type="text" placeholder="cyber_owl"></div>
+      <div class="field"><label>Email</label><input id="suMail" type="email" placeholder="you@mail.com"></div>
+      <div class="field"><label>Password</label><input id="suPw" type="password" placeholder="min 6 characters"><button class="toggle" onclick="togglePw('suPw',this)">show</button></div>
+      <div class="field"><label>Confirm Password</label><input id="suPw2" type="password" placeholder="repeat password"><button class="toggle" onclick="togglePw('suPw2',this)">show</button></div>
+      <button class="btn primary" onclick="doSignup()">✨ Create Account</button>
+      <div class="switch-auth">Already a cadet? <b onclick="switchAuth('login')">Log in</b></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DASHBOARD ===== -->
+<div class="dash-overlay" id="dash">
+  <div class="dash-top">
+    <div class="logo"><div class="dot">🚀</div><b>QuizVerse AI</b></div>
+    <div class="user-chip">
+      <div class="avatar" id="dashAvatar">U</div>
+      <div>
+        <div style="font-weight:700" id="dashName">Cadet</div>
+        <div style="font-size:11px;color:#9ab5dc">Online · Level <span id="dashLvl">1</span></div>
+      </div>
+      <button class="btn" onclick="doLogout()">🚪 Logout</button>
+    </div>
+  </div>
+  <div class="dash-body">
+    <div class="welcome">Welcome back, <span id="welcomeName">Cadet</span> 👋</div>
+    <div class="welcome-sub">Your Learning DNA evolved overnight. NOVA prepared 3 missions for you.</div>
+
+    <div class="dash-stats">
+      <div class="dash-stat glass"><div class="ic">⭐</div><div><div class="v" id="sXp">0</div><div class="k">Total XP</div></div></div>
+      <div class="dash-stat glass"><div class="ic">🔥</div><div><div class="v" id="sStreak">0</div><div class="k">Day Streak</div></div></div>
+      <div class="dash-stat glass"><div class="ic">🪙</div><div><div class="v" id="sCoins">0</div><div class="k">Coins</div></div></div>
+      <div class="dash-stat glass"><div class="ic">🏅</div><div><div class="v" id="sBadges">0</div><div class="k">Badges</div></div></div>
+      <div class="dash-stat glass"><div class="ic">❤️</div><div><div class="v">94%</div><div class="k">Brain Energy</div></div></div>
+    </div>
+
+    <div class="dash-h2">🎮 Pick a Quiz Battle</div>
+    <div class="cats" id="dashCats"></div>
+
+    <div class="dash-h2" style="margin-top:36px">🏆 Top Cadets This Week</div>
+    <div class="lb glass">
+      <div class="lb-row"><div class="lb-rank">1</div><div class="lb-name">NeonHunter</div><div class="lb-xp">24,310 XP</div></div>
+      <div class="lb-row"><div class="lb-rank">2</div><div class="lb-name">QuantumKid</div><div class="lb-xp">22,005 XP</div></div>
+      <div class="lb-row"><div class="lb-rank">3</div><div class="lb-name">CyberOwl</div><div class="lb-xp">19,847 XP</div></div>
+      <div class="lb-row"><div class="lb-rank">4</div><div class="lb-name" id="meRow">You</div><div class="lb-xp" id="meXp">0 XP</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== QUIZ ===== -->
+<div class="quiz-overlay" id="quiz">
+  <div class="quiz-wrap">
+    <div class="quiz-head">
+      <button class="btn" onclick="exitQuiz()">← Exit</button>
+      <div><b id="qCatTitle">Quiz</b></div>
+      <div class="timer">⏳ <span id="qTimer">15</span>s</div>
+    </div>
+    <div class="progress"><div id="qProg"></div></div>
+    <div id="qBody"></div>
+  </div>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<script>
+/* ================= PARTICLES ================= */
+(function(){
+  const c=document.getElementById('particles'),x=c.getContext('2d');
+  let w,h,parts=[];
+  function size(){w=c.width=innerWidth;h=c.height=innerHeight}
+  size();addEventListener('resize',size);
+  const colors=['#a855f7','#22d3ee','#ff2bd6','#ffd84d','#a3ff12'];
+  for(let i=0;i<70;i++)parts.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2+.5,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,c:colors[i%colors.length]});
+  (function loop(){
+    x.clearRect(0,0,w,h);
+    parts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;
+      x.beginPath();x.arc(p.x,p.y,p.r,0,Math.PI*2);
+      x.fillStyle=p.c;x.shadowBlur=14;x.shadowColor=p.c;x.fill();
+    });
+    requestAnimationFrame(loop);
+  })();
+})();
+
+/* ================= TYPED ================= */
+(function(){
+  const el=document.getElementById('typed');
+  const lines=[
+    "Transforming Learning Into a Futuristic Gamified Universe",
+    "AI-Powered. Cyberpunk-Styled. Addictively Smart.",
+    "Battle bosses. Earn XP. Master every concept."
+  ];
+  let li=0,ci=0,del=false;
+  (function tick(){
+    const s=lines[li];
+    el.textContent=s.slice(0,ci);
+    if(!del){ci++;if(ci>s.length){del=true;setTimeout(tick,1400);return}}
+    else{ci--;if(ci===0){del=false;li=(li+1)%lines.length}}
+    setTimeout(tick,del?30:55);
+  })();
+})();
+
+/* ================= TICKER ================= */
+(function(){
+  const items=['🔥 NeonHunter just hit a 50-streak','🏆 QuantumKid unlocked Boss Badge','⚡ Lightning Round live in Cyber Arena','🤖 NOVA generated 12 new quizzes','🎁 Mystery Drop in 02:14:09','🧠 PixelSamurai mastered Neural Nets','🪙 CyberOwl earned 500 coins','🚀 New world: Quantum Reef coming soon'];
+  const t=document.getElementById('ticker');
+  const make=()=>items.map(i=>`<span>${i} <b>·</b></span>`).join('');
+  t.innerHTML=make()+make();
+})();
+
+/* ================= COUNT UP ================= */
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;
+  const el=e.target,t=+el.dataset.count,d=1200,s=performance.now();
+  (function step(now){
+    const p=Math.min(1,(now-s)/d);
+    el.textContent=Math.floor(t*(1-Math.pow(1-p,3))).toLocaleString();
+    if(p<1)requestAnimationFrame(step);
+  })(s);
+  io.unobserve(el);
+}),{threshold:.4});
+document.querySelectorAll('[data-count]').forEach(el=>io.observe(el));
+
+/* ================= FEATURES GRID ================= */
+const FEATURES=[
+  ['🤖','AI Smart Recovery','Bounces back from a slump'],
+  ['🧠','Weakness Detection','Pinpoints leaking XP'],
+  ['🌌','Parallel Universe Mode','Branch your learning timeline'],
+  ['⚔️','Boss Battle Arena','Defeat algo bosses'],
+  ['🎭','Personality Analyzer','Maps your learner archetype'],
+  ['🔥','Adaptive Difficulty','Reshapes every question'],
+  ['🛰️','Space Mission XP','Progress as a cosmic journey'],
+  ['🎮','Survival Quiz','One mistake = game over'],
+  ['📡','Global Challenge Radar','Live worldwide battles'],
+  ['🎤','AI Narrator','Voice-driven tutor NOVA'],
+  ['🌈','Emotion-Adaptive UI','Theme reacts to your mood'],
+  ['🧩','Puzzle Unlocks','Earn new concepts via puzzles'],
+  ['🪙','Reward Economy','Coins, gems, mystery drops'],
+  ['📚','AI Roadmap','Auto study plan in seconds'],
+  ['🧠','Memory Predictor','Knows what you’ll forget'],
+  ['❤️','Brain Energy Meter','Live focus tracking'],
+  ['🎵','Adaptive Music','Soundtrack that flows with you'],
+  ['📈','Progress Heatmap','See mastery glow over time'],
+  ['🚀','Streak Boosters','Multiply XP with combos'],
+  ['🎁','Mystery Drops','Surprise rewards daily'],
+  ['🌍','Global Map','Compete by country & city'],
+  ['🤝','Team Battle Rooms','Squad up & dominate'],
+  ['⚡','Lightning Mode','60-second blitz quizzes'],
+  ['🕶️','Hacker Coding Arena','Real code challenges'],
+  ['🧪','AI Exam Simulation','Mock the real thing'],
+  ['🎯','Skill Mastery Tracker','Per-topic glow level'],
+  ['🏹','Goal Achievement','Daily, weekly, epic'],
+  ['💡','Motivation Engine','AI hype when you need it'],
+  ['🧬','Learning DNA','Your unique strand'],
+  ['🎨','Theme Generator','Skin the verse'],
+  ['🌙','Midnight Focus','Distraction-free deep mode'],
+  ['🛡️','Focus Shield','Blocks the noise'],
+  ['🔥','Combo Multiplier','Streak = stack'],
+  ['🎓','Career Recommender','Map skills to jobs'],
+  ['🎬','Cinematic Quiz','Movie-grade transitions'],
+  ['🪄','Knowledge Cards','Flip, learn, master']
+];
+document.getElementById('featGrid').innerHTML=FEATURES.map(([i,t,d])=>
+  `<div class="feature glass"><span class="ic">${i}</span><h4>${t}</h4><p>${d}</p></div>`).join('');
+
+/* ================= CATEGORIES ================= */
+const CATS=[
+  {k:'aptitude',e:'🧠',t:'Aptitude',c:'Logic & Reasoning'},
+  {k:'history',e:'🏛️',t:'History',c:'Empires & eras'},
+  {k:'science',e:'🔬',t:'Science',c:'Physics · Chem · Bio'},
+  {k:'gk',e:'🌍',t:'General Knowledge',c:'World facts'},
+  {k:'current',e:'📰',t:'Current Affairs',c:'2026 headlines'},
+  {k:'c',e:'💻',t:'C Programming',c:'Pointers, structs, ++'},
+  {k:'python',e:'🐍',t:'Python',c:'Pythonic mastery'},
+  {k:'tech',e:'⚙️',t:'Technical',c:'CS fundamentals'},
+];
+const renderCats=(target)=>document.getElementById(target).innerHTML=CATS.map(c=>
+  `<div class="cat glass" onclick="startQuiz('${c.k}','${c.t}')">
+    <span class="emoji">${c.e}</span><h4>${c.t}</h4><small>${c.c}</small>
+    <div><span class="play">▶ Play Now</span></div>
+  </div>`).join('');
+renderCats('catGrid');
+
+/* ================= AUTH (localStorage) ================= */
+const LS_USERS='qv_users',LS_SESSION='qv_session',LS_PROFILE='qv_profile_';
+let mode='login';
+function openAuth(m){mode=m;switchAuth(m);document.getElementById('authOverlay').classList.add('show')}
+function closeAuth(){document.getElementById('authOverlay').classList.remove('show')}
+function switchAuth(m){
+  mode=m;
+  document.getElementById('loginForm').classList.toggle('hide',m!=='login');
+  document.getElementById('signupForm').classList.toggle('hide',m!=='signup');
+}
+function togglePw(id,btn){const i=document.getElementById(id);if(i.type==='password'){i.type='text';btn.textContent='hide'}else{i.type='password';btn.textContent='show'}}
+function showErr(id,msg){const e=document.getElementById(id);e.textContent=msg;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),3500)}
+function getUsers(){try{return JSON.parse(localStorage.getItem(LS_USERS)||'[]')}catch{return[]}}
+function setUsers(u){localStorage.setItem(LS_USERS,JSON.stringify(u))}
+function emailOk(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)}
+
+function doSignup(){
+  const u=suUser.value.trim(),m=suMail.value.trim().toLowerCase(),p=suPw.value,p2=suPw2.value;
+  if(!u||u.length<3)return showErr('signupErr','Username must be 3+ characters.');
+  if(!emailOk(m))return showErr('signupErr','Enter a valid email.');
+  if(p.length<6)return showErr('signupErr','Password must be 6+ characters.');
+  if(p!==p2)return showErr('signupErr','Passwords do not match.');
+  const users=getUsers();
+  if(users.some(x=>x.username.toLowerCase()===u.toLowerCase()||x.email===m))return showErr('signupErr','User already exists.');
+  users.push({username:u,email:m,password:p,createdAt:Date.now()});
+  setUsers(users);
+  localStorage.setItem(LS_PROFILE+u,JSON.stringify({xp:0,coins:50,streak:1,badges:1}));
+  loginUser(u);
+}
+function doLogin(){
+  const id=loginId.value.trim().toLowerCase(),p=loginPw.value;
+  const users=getUsers();
+  const u=users.find(x=>x.username.toLowerCase()===id||x.email===id);
+  if(!u||u.password!==p)return showErr('loginErr','Invalid credentials.');
+  loginUser(u.username);
+}
+function loginUser(username){
+  localStorage.setItem(LS_SESSION,username);
+  closeAuth();
+  enterDashboard(username);
+}
+function doLogout(){
+  localStorage.removeItem(LS_SESSION);
+  document.getElementById('dash').classList.remove('show');
+  document.body.style.overflow='';
+}
+function ctaStart(){
+  const s=localStorage.getItem(LS_SESSION);
+  if(s)enterDashboard(s);else openAuth('signup');
+}
+
+/* ================= DASHBOARD ================= */
+function enterDashboard(username){
+  const dash=document.getElementById('dash');
+  dash.classList.add('show');
+  const prof=JSON.parse(localStorage.getItem(LS_PROFILE+username)||'{"xp":0,"coins":50,"streak":1,"badges":1}');
+  document.getElementById('dashName').textContent=username;
+  document.getElementById('welcomeName').textContent=username;
+  document.getElementById('dashAvatar').textContent=username[0].toUpperCase();
+  document.getElementById('sXp').textContent=prof.xp;
+  document.getElementById('sCoins').textContent=prof.coins;
+  document.getElementById('sStreak').textContent=prof.streak;
+  document.getElementById('sBadges').textContent=prof.badges;
+  document.getElementById('dashLvl').textContent=Math.max(1,Math.floor(prof.xp/200)+1);
+  document.getElementById('meRow').textContent=username+' (You)';
+  document.getElementById('meXp').textContent=prof.xp.toLocaleString()+' XP';
+  renderCats('dashCats');
+}
+
+/* auto-resume session */
+addEventListener('DOMContentLoaded',()=>{
+  const s=localStorage.getItem(LS_SESSION);
+  if(s)enterDashboard(s);
+});
+
+/* ================= QUIZ ENGINE ================= */
+const BANK={
+  aptitude:[
+    {q:'If 3x + 7 = 22, x = ?',o:['3','5','7','15'],a:1},
+    {q:'A train 120m long crosses a pole in 6s. Speed?',o:['60 km/h','72 km/h','90 km/h','108 km/h'],a:1},
+    {q:'Next in series: 2, 6, 12, 20, ?',o:['28','30','32','34'],a:1},
+    {q:'Average of 10,20,30,40,50?',o:['25','30','35','40'],a:1},
+    {q:'15% of 200 = ?',o:['25','30','35','40'],a:1},
+    {q:'Ratio 4:5 of 90?',o:['40,50','36,54','45,45','38,52'],a:1},
+    {q:'LCM of 6 and 8?',o:['12','24','48','16'],a:1},
+    {q:'Prob. of even on a die?',o:['1/3','1/2','2/3','1/6'],a:1}
+  ],
+  history:[
+    {q:'Who built the Taj Mahal?',o:['Akbar','Shah Jahan','Babur','Aurangzeb'],a:1},
+    {q:'WWII ended in?',o:['1942','1945','1948','1939'],a:1},
+    {q:'First President of USA?',o:['Lincoln','Washington','Jefferson','Adams'],a:1},
+    {q:'Indus Valley civilization site?',o:['Harappa','Athens','Memphis','Babylon'],a:0},
+    {q:'French Revolution year?',o:['1689','1789','1889','1989'],a:1},
+    {q:'Great Wall is in?',o:['Japan','China','Korea','Mongolia'],a:1},
+    {q:'Cleopatra ruled?',o:['Rome','Egypt','Greece','Persia'],a:1}
+  ],
+  science:[
+    {q:'Chemical symbol for Gold?',o:['Go','Au','Ag','Gd'],a:1},
+    {q:'Speed of light (km/s)?',o:['300,000','150,000','30,000','3,000,000'],a:0},
+    {q:'Powerhouse of cell?',o:['Nucleus','Mitochondria','Ribosome','Golgi'],a:1},
+    {q:'pH of pure water?',o:['5','6','7','8'],a:2},
+    {q:'Force = mass × ?',o:['Volume','Velocity','Acceleration','Pressure'],a:2},
+    {q:'Largest planet?',o:['Earth','Saturn','Jupiter','Neptune'],a:2},
+    {q:'DNA shape?',o:['Linear','Circle','Double helix','Square'],a:2}
+  ],
+  gk:[
+    {q:'Capital of Australia?',o:['Sydney','Melbourne','Canberra','Perth'],a:2},
+    {q:'Largest ocean?',o:['Atlantic','Indian','Pacific','Arctic'],a:2},
+    {q:'Currency of Japan?',o:['Won','Yen','Yuan','Ringgit'],a:1},
+    {q:'Mona Lisa painter?',o:['Van Gogh','Da Vinci','Picasso','Monet'],a:1},
+    {q:'Tallest mountain?',o:['K2','Everest','Kanchenjunga','Makalu'],a:1},
+    {q:'Country of pyramids?',o:['Mexico','Egypt','Iraq','Greece'],a:1}
+  ],
+  current:[
+    {q:'AI model class popularized in 2024?',o:['CNN','LLM','RNN','SVM'],a:1},
+    {q:'2024 Olympics city?',o:['Tokyo','Paris','LA','Rio'],a:1},
+    {q:'Mars rover (NASA, 2021)?',o:['Curiosity','Spirit','Perseverance','Opportunity'],a:2},
+    {q:'COP climate summit number 2023?',o:['COP26','COP27','COP28','COP29'],a:2},
+    {q:'Largest EV maker (units, 2024)?',o:['Tesla','BYD','Ford','GM'],a:1}
+  ],
+  c:[
+    {q:'Size of int (typical 32-bit)?',o:['1','2','4','8'],a:2},
+    {q:'Header for printf?',o:['<conio.h>','<stdio.h>','<math.h>','<string.h>'],a:1},
+    {q:'& operator returns?',o:['Value','Address','Pointer type','Size'],a:1},
+    {q:'malloc returns?',o:['int','char*','void*','NULL only'],a:2},
+    {q:'\\0 represents?',o:['Newline','Null terminator','Tab','Space'],a:1},
+    {q:'Operator for struct member via pointer?',o:['.','->','::','*'],a:1}
+  ],
+  python:[
+    {q:'len("hello")?',o:['4','5','6','Error'],a:1},
+    {q:'Mutable type?',o:['tuple','str','list','int'],a:2},
+    {q:'List comp for squares 1..3?',o:['[i**2 for i in range(1,4)]','{i*i}','(i*i)','for i:i*i'],a:0},
+    {q:'Dict literal?',o:['[1:2]','{1:2}','(1:2)','<1:2>'],a:1},
+    {q:'Run script command?',o:['py run x','python x.py','exec x','node x'],a:1},
+    {q:'Logical AND?',o:['&&','and','&','AND'],a:1}
+  ],
+  tech:[
+    {q:'OSI layer for IP?',o:['Data Link','Network','Transport','Session'],a:1},
+    {q:'SQL = ?',o:['Sequential Query Lang','Structured Query Language','Stored Quick Lang','Server Query Lang'],a:1},
+    {q:'Big-O of binary search?',o:['O(n)','O(log n)','O(n log n)','O(1)'],a:1},
+    {q:'HTTP default port?',o:['21','22','80','443'],a:2},
+    {q:'Git command to clone?',o:['git pull','git fetch','git clone','git copy'],a:2},
+    {q:'RAM is?',o:['Persistent','Volatile','Disk','Cache only'],a:1}
+  ]
+};
+
+let qState=null;
+function startQuiz(key,title){
+  const session=localStorage.getItem(LS_SESSION);
+  if(!session){openAuth('signup');return}
+  const pool=[...BANK[key]].sort(()=>Math.random()-.5).slice(0,5).map(q=>{
+    const idxs=q.o.map((_,i)=>i).sort(()=>Math.random()-.5);
+    const newOpts=idxs.map(i=>q.o[i]);
+    return {q:q.q,o:newOpts,a:idxs.indexOf(q.a)};
+  });
+  qState={key,title,pool,i:0,score:0,timer:null,timeLeft:15,user:session};
+  document.getElementById('qCatTitle').textContent=title+' Quiz';
+  document.getElementById('quiz').classList.add('show');
+  renderQ();
+}
+function renderQ(){
+  if(!qState)return;
+  if(qState.i>=qState.pool.length){return showResult()}
+  const cur=qState.pool[qState.i];
+  document.getElementById('qProg').style.width=((qState.i)/qState.pool.length*100)+'%';
+  qState.timeLeft=15;
+  document.getElementById('qTimer').textContent=15;
+  clearInterval(qState.timer);
+  qState.timer=setInterval(()=>{
+    qState.timeLeft--;
+    document.getElementById('qTimer').textContent=qState.timeLeft;
+    if(qState.timeLeft<=0){clearInterval(qState.timer);answer(-1)}
+  },1000);
+  document.getElementById('qBody').innerHTML=`
+    <div class="qcard glass">
+      <h3>Q${qState.i+1}. ${cur.q}</h3>
+      <div class="options">
+        ${cur.o.map((o,i)=>`<button class="opt" data-i="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}
+      </div>
+    </div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+}
+function answer(i){
+  clearInterval(qState.timer);
+  const cur=qState.pool[qState.i];
+  document.querySelectorAll('.opt').forEach((b,bi)=>{
+    b.classList.add('disabled');
+    if(bi===cur.a)b.classList.add('correct');
+    else if(bi===i)b.classList.add('wrong');
+  });
+  if(i===cur.a){qState.score++;burst()}
+  setTimeout(()=>{qState.i++;renderQ()},900);
+}
+function showResult(){
+  const total=qState.pool.length,sc=qState.score;
+  const xp=sc*40,coins=sc*10;
+  const profKey=LS_PROFILE+qState.user;
+  const p=JSON.parse(localStorage.getItem(profKey)||'{"xp":0,"coins":50,"streak":1,"badges":1}');
+  p.xp+=xp;p.coins+=coins;if(sc===total)p.badges+=1;
+  localStorage.setItem(profKey,JSON.stringify(p));
+  document.getElementById('qProg').style.width='100%';
+  document.getElementById('qBody').innerHTML=`
+    <div class="qcard glass result">
+      <div class="big">${sc}/${total}</div>
+      <h3>${sc===total?'🏆 Flawless Victory':sc>=total/2?'🔥 Solid Run':'💫 Keep Training'}</h3>
+      <p style="color:#bcd2ff">+${xp} XP · +${coins} 🪙 ${sc===total?' · +1 🏅 Badge':''}</p>
+      <div class="row" style="justify-content:center;margin-top:18px">
+        <button class="btn primary" onclick="startQuiz('${qState.key}','${qState.title}')">🔁 Play Again</button>
+        <button class="btn" onclick="exitQuiz()">🏠 Dashboard</button>
+      </div>
+    </div>`;
+  if(sc>=total*.6)confettiBurst();
+  // refresh dash stats
+  enterDashboard(qState.user);
+}
+function exitQuiz(){
+  clearInterval(qState&&qState.timer);
+  qState=null;
+  document.getElementById('quiz').classList.remove('show');
+}
+function burst(){/* tiny inline pulse */}
+
+/* ===== Confetti ===== */
+function confettiBurst(){
+  const c=document.getElementById('confetti'),x=c.getContext('2d');
+  c.width=innerWidth;c.height=innerHeight;
+  const colors=['#a855f7','#22d3ee','#ff2bd6','#ffd84d','#a3ff12'];
+  const ps=[];for(let i=0;i<160;i++)ps.push({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*12,vy:Math.random()*-10-2,g:.4,r:Math.random()*6+3,c:colors[i%5],a:1});
+  let t=0;
+  (function loop(){
+    t++;x.clearRect(0,0,c.width,c.height);
+    ps.forEach(p=>{p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.a-=.008;
+      x.globalAlpha=Math.max(0,p.a);x.fillStyle=p.c;x.fillRect(p.x,p.y,p.r,p.r);});
+    if(t<160)requestAnimationFrame(loop);else x.clearRect(0,0,c.width,c.height);
+  })();
+}
+</script>
+</body>
+</html>
